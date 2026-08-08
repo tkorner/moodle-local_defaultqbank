@@ -25,4 +25,12 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['pluginname'] = 'Default question bank for new questions';
+$string['policy'] = 'Where new questions created inside a quiz are saved';
+$string['policy:coursedefault'] = 'The course\'s default question bank, where one is set';
+$string['policy:own'] = 'The quiz\'s own question bank';
+$string['policy_desc'] = 'Controls where a question is saved when a teacher creates it from within a quiz.
+
+If set to "The quiz\'s own question bank", this plugin changes nothing: questions are saved in the quiz\'s own private bank, exactly as Moodle behaves without the plugin.
+
+If set to "The course\'s default question bank, where one is set", questions are saved in the bank the course has designated as its default. Courses without a designated bank are unaffected, and a teacher can always choose a different bank when creating the question.';
 $string['privacy:metadata'] = 'The Default question bank for new questions plugin does not store any personal data. It only records which question bank a course or quiz has designated as the default target for newly created questions.';

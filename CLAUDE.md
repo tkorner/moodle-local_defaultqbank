@@ -63,14 +63,43 @@ one of them is resolved to a yes or a no in the Step 0 findings document.
 | Moodle 5.2 | `~/Documents/claude/` → `http://localhost:8080` |
 | Moodle 5.1 | `~/Documents/MoodleDocker/51/` → `http://localhost` |
 | Images | `erseco/alpine-moodle` + MariaDB, Docker on Apple Silicon (M2) |
+| Containers | `claude-moodle-1` (5.2.1) and `51-moodle-1` (5.1.5) |
 | Web root | **`public/`** subdirectory — Moodle 5.1+. Core source lives under `/var/www/html/public/`. |
+| CLI scripts | **`/var/www/html/admin/cli/`** — repo root, *not* under `public/`. |
+| Web user | `nginx`, not `www-data`. On 5.2, `config.php` is unreadable to it; run CLI as root. |
 | Plugin mount | `~/Documents/claude/plugins/local` → `/var/www/html/public/local` in the container |
-| PHPUnit | **GitHub Actions only.** Not runnable locally. Write tests, push, read the CI result. |
-| Behat | Same — CI only. |
+| PHPUnit | Runs **locally in both containers** — see below. |
+| Behat | CI only. |
 | Repo | GitHub `tkorner`, `gh` CLI available |
 
 Both containers matter: the plugin targets 5.1 and 5.2, and CI runs against both. When a
 verification result differs between them, that difference is a finding, not a nuisance — record it.
+
+**PHPUnit locally.** The images ship without dev dependencies, which is why this used to be
+CI-only. One-time setup per container, already done in both as of step 3:
+
+```bash
+docker exec -e COMPOSER_ALLOW_SUPERUSER=1 <container> sh -c "cd /var/www/html && composer install"
+# add to /var/www/html/config.php, above the require_once of lib/setup.php:
+#   $CFG->phpunit_prefix = 'phpu_';
+#   $CFG->phpunit_dataroot = '/var/www/phpunitdata';
+docker exec <container> sh -c "mkdir -p /var/www/phpunitdata && chmod 777 /var/www/phpunitdata"
+docker exec <container> sh -c "cd /var/www/html && php public/admin/tool/phpunit/cli/init.php"
+```
+
+Then:
+
+```bash
+docker exec <container> sh -c "cd /var/www/html && \
+    vendor/bin/phpunit --colors=never --display-notices --display-deprecations \
+    public/local/defaultqbank/tests/<file>_test.php"
+```
+
+Both containers, every time — a test that passes on 5.2 and fails on 5.1 is the whole reason the
+matrix exists. `--display-notices --display-deprecations` is not optional: without it PHPUnit
+reports "OK, but there were issues" and hides which core API you just used that is deprecated on
+one branch and absent on the other. Recreating a container loses this setup; redo it rather than
+falling back to writing untested tests.
 
 > Correct any of the above that has drifted, rather than working around it.
 

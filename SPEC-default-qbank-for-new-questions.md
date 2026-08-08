@@ -389,6 +389,21 @@ Resolve the option list through the helper, never through hand-rolled SQL. Inclu
 courses only if the helper returns them and the capability check passes — the shared-teaching-
 resources course created by the 5.0 upgrade is exactly such a case.
 
+**Scoping, decided in step 5.** Do not call
+`get_activity_instances_with_shareable_questions()` unscoped. Its `havingcap` filter is a **PHP loop
+over the whole result set**, one `question_edit_contexts::have_one_cap()` per row
+(`question_bank_helper.php` ~line 344), so an unscoped call walks every shared bank on the site to
+build one dropdown. Scope it the way core's own bank switcher does — `incourseids: [$courseid]`,
+plus `get_recently_used_open_banks()` for banks elsewhere — and additionally force-include the bank
+the quiz already points at, so that opening the form and pressing save cannot silently discard a
+setting whose target has dropped out of both sets.
+
+**5.1/5.2 delta, load-bearing for this list.** `get_activity_instances_with_shareable_questions()`
+returns a plain `stdClass` (`->modid`, `->name`, `->contextid`, `->coursenamebankname`, `->cminfo`)
+on 5.1, and a `formatted_bank` object on 5.2, whose only public member is `->cminfo` — the rest is
+behind `get_formatted()`. **`->cminfo` is the one member both carry**; read everything from that
+`cm_info` and the same code runs on both branches.
+
 Capability: `mod/quiz:manage`, already required to reach the form.
 
 Implementation in the plugin: the `coursemodule_standard_elements` /

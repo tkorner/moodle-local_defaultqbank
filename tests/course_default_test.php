@@ -261,6 +261,38 @@ final class course_default_test extends \advanced_testcase {
     }
 
     /**
+     * A ticked checkbox survives a round trip through the real form.
+     *
+     * This is the assertion the rest of the form work rests on. The element is added in
+     * definition_after_data, which formslib runs only after it has already processed the
+     * submission, so that its submitted value is still exported is a property of QuickForm --
+     * addElement() replays _submitValues onto the new element -- rather than something obvious.
+     * If that ever changes, every setting this plugin adds silently stops saving.
+     *
+     * @return void
+     */
+    public function test_a_ticked_checkbox_survives_a_round_trip_through_the_real_form(): void {
+        global $CFG, $PAGE;
+        require_once($CFG->dirroot . '/mod/qbank/mod_form.php');
+
+        $PAGE->set_course($this->course);
+
+        $cmrecord = get_coursemodule_from_id('qbank', $this->firstbank->id, 0, false, MUST_EXIST);
+        [$cmrecord, , , $data, $cw] = get_moduleinfo_data($cmrecord, $this->course);
+        $data->update = $cmrecord->id;
+
+        $submitted = (array) $data;
+        $submitted[LOCAL_DEFAULTQBANK_FIELD_DEFAULT] = 1;
+        \mod_qbank_mod_form::mock_submit($submitted);
+
+        $form = new \mod_qbank_mod_form($data, $cw->section, $cmrecord, $this->course);
+        $fromform = $form->get_data();
+
+        $this->assertNotNull($fromform);
+        $this->assertSame(1, (int) $fromform->{LOCAL_DEFAULTQBANK_FIELD_DEFAULT});
+    }
+
+    /**
      * The form shows the designation a bank already holds.
      *
      * @return void

@@ -27,6 +27,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use local_defaultqbank\bank_menu;
 use local_defaultqbank\store;
 
 defined('MOODLE_INTERNAL') || die();
@@ -37,30 +38,52 @@ defined('MOODLE_INTERNAL') || die();
 const LOCAL_DEFAULTQBANK_FIELD_DEFAULT = 'local_defaultqbank_default';
 
 /**
- * Add the course-default checkbox to a question bank's settings form.
+ * The form field carrying a quiz's choice of target bank.
+ */
+const LOCAL_DEFAULTQBANK_FIELD_TARGET = 'local_defaultqbank_target';
+
+/**
+ * Extend an activity settings form.
  *
  * This deliberately uses the definition_after_data callback rather than the standard_elements one.
  * mod_qbank_mod_form::definition() builds a minimal form and never calls
  * standard_coursemodule_elements(), which is where plugin_extend_coursemodule_standard_elements()
  * is invoked (course/moodleform_mod.php:669, inside the method starting at :504), so the
- * standard_elements callback never fires for a question bank. mod_qbank does not override
- * definition_after_data(), so moodleform_mod's implementation runs and reaches
- * plugin_extend_coursemodule_definition_after_data() at :326.
+ * standard_elements callback never fires for a question bank. Neither mod_qbank nor mod_quiz
+ * overrides definition_after_data(), so moodleform_mod's implementation runs for both and reaches
+ * plugin_extend_coursemodule_definition_after_data() at :326. One route serves both forms.
  *
  * @param moodleform_mod $formwrapper the form being built
  * @param MoodleQuickForm $mform the form itself
  * @return void
  */
 function local_defaultqbank_coursemodule_definition_after_data($formwrapper, $mform): void {
-    $current = $formwrapper->get_current();
-    $modulename = $current->modulename ?? '';
-
-    // Eligibility is the capability to publish questions, never "is this a mod_qbank". Other
-    // modules may declare the same feature.
-    if ($modulename === '' || !plugin_supports('mod', $modulename, FEATURE_PUBLISHES_QUESTIONS)) {
+    $modulename = $formwrapper->get_current()->modulename ?? '';
+    if ($modulename === '') {
         return;
     }
 
+    // Eligibility is the capability to publish questions, never "is this a mod_qbank". Other
+    // modules may declare the same feature.
+    if (plugin_supports('mod', $modulename, FEATURE_PUBLISHES_QUESTIONS)) {
+        local_defaultqbank_add_bank_element($formwrapper, $mform);
+    }
+
+    // The quiz select, by contrast, really is quiz-specific: the resolver answers "where does a
+    // question created from inside this quiz go", and only mod_quiz has that flow.
+    if ($modulename === 'quiz') {
+        local_defaultqbank_add_quiz_element($formwrapper, $mform);
+    }
+}
+
+/**
+ * Add the course-default checkbox to a question bank's settings form.
+ *
+ * @param moodleform_mod $formwrapper the form being built
+ * @param MoodleQuickForm $mform the form itself
+ * @return void
+ */
+function local_defaultqbank_add_bank_element($formwrapper, $mform): void {
     // definition_after_data() can run more than once for one form.
     if ($mform->elementExists(LOCAL_DEFAULTQBANK_FIELD_DEFAULT)) {
         return;
@@ -112,7 +135,69 @@ function local_defaultqbank_coursemodule_definition_after_data($formwrapper, $mf
 }
 
 /**
- * Record, or withdraw, a bank's designation as its course's default.
+ * Add the target-bank select to a quiz's settings form.
+ *
+ * @param moodleform_mod $formwrapper the form being built
+ * @param MoodleQuickForm $mform the form itself
+ * @return void
+ */
+function local_defaultqbank_add_quiz_element($formwrapper, $mform): void {
+    if ($mform->elementExists(LOCAL_DEFAULTQBANK_FIELD_TARGET)) {
+        return;
+    }
+
+    // mod/quiz:manage is already required to reach this form, so reaching it is the permission.
+    $cm = $formwrapper->get_coursemodule();
+    $course = $formwrapper->get_course();
+
+    $override = $cm ? store::get_quiz_override((int) $cm->id) : null;
+    $current = bank_menu::INHERIT;
+    $currentbankcmid = null;
+    if ($override !== null) {
+        if (!empty($override->useown)) {
+            $current = bank_menu::OWN;
+        } else if (!empty($override->bankcmid)) {
+            $currentbankcmid = (int) $override->bankcmid;
+            $current = (string) $currentbankcmid;
+        }
+    }
+
+    $menu = bank_menu::get_for_quiz($formwrapper->get_context(), (int) $course->id, $currentbankcmid);
+
+    // A stored bank that is no longer selectable -- deleted, or the capability withdrawn -- is not
+    // in the menu, so fall back to inheriting rather than showing a broken selection. Nothing is
+    // written here; the row stays until the teacher saves.
+    if (!isset($menu[$current])) {
+        $current = bank_menu::INHERIT;
+    }
+
+    $header = $mform->createElement(
+        'header',
+        'local_defaultqbank_quizheader',
+        get_string('quiztargetheading', 'local_defaultqbank')
+    );
+    $select = $mform->createElement(
+        'select',
+        LOCAL_DEFAULTQBANK_FIELD_TARGET,
+        get_string('quiztarget', 'local_defaultqbank'),
+        $menu
+    );
+
+    if ($mform->elementExists('buttonar')) {
+        $mform->insertElementBefore($header, 'buttonar');
+        $mform->insertElementBefore($select, 'buttonar');
+    } else {
+        $mform->addElement($header);
+        $mform->addElement($select);
+    }
+
+    $mform->setType(LOCAL_DEFAULTQBANK_FIELD_TARGET, PARAM_ALPHANUMEXT);
+    $mform->addHelpButton(LOCAL_DEFAULTQBANK_FIELD_TARGET, 'quiztarget', 'local_defaultqbank');
+    $mform->setDefault(LOCAL_DEFAULTQBANK_FIELD_TARGET, $current);
+}
+
+/**
+ * Record the settings this plugin added to an activity form.
  *
  * @param stdClass $moduleinfo the module that was just created or updated
  * @param stdClass $course the course it belongs to
@@ -120,19 +205,38 @@ function local_defaultqbank_coursemodule_definition_after_data($formwrapper, $mf
  */
 function local_defaultqbank_coursemodule_edit_post_actions($moduleinfo, $course) {
     $modulename = $moduleinfo->modulename ?? '';
-    if ($modulename === '' || !plugin_supports('mod', $modulename, FEATURE_PUBLISHES_QUESTIONS)) {
+    if ($modulename === '') {
         return $moduleinfo;
     }
 
+    if (plugin_supports('mod', $modulename, FEATURE_PUBLISHES_QUESTIONS)) {
+        local_defaultqbank_save_bank_element($moduleinfo, $course);
+    }
+
+    if ($modulename === 'quiz') {
+        local_defaultqbank_save_quiz_element($moduleinfo, $course);
+    }
+
+    return $moduleinfo;
+}
+
+/**
+ * Record, or withdraw, a bank's designation as its course's default.
+ *
+ * @param stdClass $moduleinfo the bank that was just created or updated
+ * @param stdClass $course the course it belongs to
+ * @return void
+ */
+function local_defaultqbank_save_bank_element($moduleinfo, $course): void {
     // Absent rather than zero means the form never carried the checkbox -- the user could not see
     // it, so this is not an instruction to clear anything.
     if (!isset($moduleinfo->{LOCAL_DEFAULTQBANK_FIELD_DEFAULT})) {
-        return $moduleinfo;
+        return;
     }
 
     $cmid = (int) $moduleinfo->coursemodule;
     if (!has_capability('moodle/course:manageactivities', \core\context\module::instance($cmid))) {
-        return $moduleinfo;
+        return;
     }
 
     $wanted = !empty($moduleinfo->{LOCAL_DEFAULTQBANK_FIELD_DEFAULT});
@@ -147,8 +251,43 @@ function local_defaultqbank_coursemodule_edit_post_actions($moduleinfo, $course)
     } else if (!$wanted && $isdefault) {
         store::unset_course_default($cmid);
     }
+}
 
-    return $moduleinfo;
+/**
+ * Record a quiz's choice of target bank.
+ *
+ * @param stdClass $moduleinfo the quiz that was just created or updated
+ * @param stdClass $course the course it belongs to
+ * @return void
+ */
+function local_defaultqbank_save_quiz_element($moduleinfo, $course): void {
+    if (!isset($moduleinfo->{LOCAL_DEFAULTQBANK_FIELD_TARGET})) {
+        return;
+    }
+
+    $quizcmid = (int) $moduleinfo->coursemodule;
+    $chosen = (string) $moduleinfo->{LOCAL_DEFAULTQBANK_FIELD_TARGET};
+
+    if ($chosen === bank_menu::INHERIT) {
+        store::clear_quiz_override($quizcmid);
+        return;
+    }
+
+    if ($chosen === bank_menu::OWN) {
+        store::set_quiz_override($quizcmid, null, useown: true);
+        return;
+    }
+
+    // Rebuilding the menu is the check. Never write a pointer to a bank the user cannot add
+    // questions to, whatever arrived in the request; an unrecognised value means inherit.
+    $context = \core\context\module::instance($quizcmid);
+    $menu = bank_menu::get_for_quiz($context, (int) $course->id, (int) $chosen);
+    if (!isset($menu[$chosen])) {
+        store::clear_quiz_override($quizcmid);
+        return;
+    }
+
+    store::set_quiz_override($quizcmid, (int) $chosen);
 }
 
 /**

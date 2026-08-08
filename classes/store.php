@@ -125,4 +125,57 @@ class store {
         global $DB;
         $DB->delete_records(self::TABLE_BANK, ['bankcmid' => $bankcmid]);
     }
+
+    /**
+     * Point a quiz at a bank, or pin it to its own private bank.
+     *
+     * @param int $quizcmid course_modules.id of the quiz
+     * @param int|null $bankcmid course_modules.id of the target bank, or null when pinning to own
+     * @param bool $useown true to explicitly opt out of the course default
+     * @param int|null $categoryid an optional category within the target bank
+     * @return void
+     */
+    public static function set_quiz_override(
+        int $quizcmid,
+        ?int $bankcmid,
+        bool $useown = false,
+        ?int $categoryid = null,
+    ): void {
+        global $DB, $USER;
+
+        $now = time();
+        $existing = $DB->get_record(self::TABLE_QUIZ, ['quizcmid' => $quizcmid]);
+
+        $record = (object) [
+            'quizcmid' => $quizcmid,
+            'bankcmid' => $bankcmid,
+            'categoryid' => $categoryid,
+            'useown' => $useown ? 1 : 0,
+            'usermodified' => (int) $USER->id,
+            'timemodified' => $now,
+        ];
+
+        if ($existing !== false) {
+            $record->id = $existing->id;
+            $DB->update_record(self::TABLE_QUIZ, $record);
+            return;
+        }
+
+        $record->timecreated = $now;
+        $DB->insert_record(self::TABLE_QUIZ, $record);
+    }
+
+    /**
+     * Remove a quiz's override, so that it inherits its course's default again.
+     *
+     * Deleting the row rather than blanking it is what keeps "inherits" and "explicitly opted out"
+     * distinguishable; the latter is a row with useown = 1.
+     *
+     * @param int $quizcmid course_modules.id of the quiz
+     * @return void
+     */
+    public static function clear_quiz_override(int $quizcmid): void {
+        global $DB;
+        $DB->delete_records(self::TABLE_QUIZ, ['quizcmid' => $quizcmid]);
+    }
 }

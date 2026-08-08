@@ -101,6 +101,15 @@ reports "OK, but there were issues" and hides which core API you just used that 
 one branch and absent on the other. Recreating a container loses this setup; redo it rather than
 falling back to writing untested tests.
 
+Two things that will bite:
+
+- **After every `$plugin->version` bump, re-run `init.php`**, or PHPUnit refuses to start with
+  "environment was initialised for different version". Run `init.php` with
+  `-e COMPOSER_HOME=/tmp/composer -e COMPOSER_ALLOW_SUPERUSER=1`; it shells out to
+  `composer self-update`, which dies on the read-only default home.
+- Adding a new test file needs `php public/admin/tool/phpunit/cli/util.php --buildconfig` once, so
+  that `--testsuite local_defaultqbank_testsuite` picks it up.
+
 > Correct any of the above that has drifted, rather than working around it.
 
 ---

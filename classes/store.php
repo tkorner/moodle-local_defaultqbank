@@ -67,4 +67,62 @@ class store {
         $record = $DB->get_record(self::TABLE_QUIZ, ['quizcmid' => $quizcmid]);
         return $record ?: null;
     }
+
+    /**
+     * Designate a bank as its course's default target for new questions.
+     *
+     * A course has exactly one default, so this displaces whatever held the position before. The
+     * displaced row is returned rather than discarded, because the teacher has to be told which
+     * bank they just replaced: their intent is unambiguous, but the consequence is not obvious.
+     *
+     * The whole substitution runs in one transaction. The unique key on courseid means a
+     * half-applied change would not merely be untidy, it would fail.
+     *
+     * @param int $bankcmid course_modules.id of the bank to designate
+     * @param int $courseid course.id the bank is the default for; this is the bank's own course,
+     *      which is what makes the column a safe denormalisation
+     * @param int|null $categoryid an optional category within the bank
+     * @return stdClass|null the row this replaced, or null if there was nothing to replace or the
+     *      bank already held the position
+     */
+    public static function set_course_default(int $bankcmid, int $courseid, ?int $categoryid = null): ?stdClass {
+        global $DB, $USER;
+
+        $transaction = $DB->start_delegated_transaction();
+
+        $previous = $DB->get_record(self::TABLE_BANK, ['courseid' => $courseid]);
+        $alreadydefault = $previous !== false && (int) $previous->bankcmid === $bankcmid;
+
+        // A bank can only ever be the default for one course, so clear any other claim on it before
+        // taking the position here.
+        $DB->delete_records(self::TABLE_BANK, ['bankcmid' => $bankcmid]);
+        if ($previous !== false) {
+            $DB->delete_records(self::TABLE_BANK, ['id' => $previous->id]);
+        }
+
+        $now = time();
+        $DB->insert_record(self::TABLE_BANK, (object) [
+            'bankcmid' => $bankcmid,
+            'courseid' => $courseid,
+            'categoryid' => $categoryid,
+            'usermodified' => (int) $USER->id,
+            'timecreated' => $alreadydefault ? (int) $previous->timecreated : $now,
+            'timemodified' => $now,
+        ]);
+
+        $transaction->allow_commit();
+
+        return ($previous !== false && !$alreadydefault) ? $previous : null;
+    }
+
+    /**
+     * Withdraw a bank's designation as a course default.
+     *
+     * @param int $bankcmid course_modules.id of the bank
+     * @return void
+     */
+    public static function unset_course_default(int $bankcmid): void {
+        global $DB;
+        $DB->delete_records(self::TABLE_BANK, ['bankcmid' => $bankcmid]);
+    }
 }

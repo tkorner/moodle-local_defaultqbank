@@ -88,16 +88,19 @@ final class target_resolver_test extends \advanced_testcase {
      * Writes the row directly rather than through an API, because the API that sets it is step 4's
      * work and this class must not depend on it.
      *
+     * The courseid column is a denormalisation of the bank's own course, so it is derived here
+     * rather than passed in. A bank in another course reaches a quiz through the quiz override,
+     * which is the only pointer that legitimately crosses courses.
+     *
      * @param cm_info $bankcm the bank to designate
-     * @param int|null $courseid the course it is the default for, defaulting to the bank's own course
      * @param int|null $categoryid an optional category within the bank
      * @return void
      */
-    private function set_course_default(cm_info $bankcm, ?int $courseid = null, ?int $categoryid = null): void {
+    private function set_course_default(cm_info $bankcm, ?int $categoryid = null): void {
         global $DB;
         $DB->insert_record(store::TABLE_BANK, (object) [
             'bankcmid' => $bankcm->id,
-            'courseid' => $courseid ?? $bankcm->course,
+            'courseid' => $bankcm->course,
             'categoryid' => $categoryid,
             'timecreated' => time(),
             'timemodified' => time(),
@@ -318,7 +321,7 @@ final class target_resolver_test extends \advanced_testcase {
         // only thing granting access.
         $this->assertFalse(is_enrolled(\core\context\course::instance($othercourse->id), $this->teacher));
 
-        $this->set_course_default($otherbank, courseid: (int) $this->course->id);
+        $this->set_quiz_override((int) $otherbank->id);
 
         $target = $this->resolve();
 
@@ -382,7 +385,7 @@ final class target_resolver_test extends \advanced_testcase {
         );
         $this->assertEmpty(plugin_supports('mod', 'quiz', FEATURE_PUBLISHES_QUESTIONS));
 
-        $this->set_course_default($otherquiz, courseid: (int) $this->course->id);
+        $this->set_course_default($otherquiz);
 
         $this->assertNull($this->resolve());
     }
@@ -401,7 +404,7 @@ final class target_resolver_test extends \advanced_testcase {
         );
         $generator->enrol_user($this->teacher->id, $othercourse->id, 'editingteacher');
 
-        $this->set_course_default($otherbank, courseid: (int) $this->course->id);
+        $this->set_quiz_override((int) $otherbank->id);
 
         $target = $this->resolve();
 

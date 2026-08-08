@@ -24,6 +24,15 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['bankdefault'] = 'Default bank for new questions in this course';
+$string['bankdefault_help'] = 'When a teacher creates a question from within a quiz in this course, the question is saved in this bank by default.
+
+The teacher can still choose a different bank while creating the question. This sets a default; it does not restrict anything.
+
+Only one bank per course can be the default. Ticking this box on a second bank moves the designation to that bank.';
+$string['bankdefault_label'] = 'New questions created inside a quiz in this course are saved here by default';
+$string['bankdefaultreplaced'] = '"{$a}" is no longer the default bank for new questions in this course. This bank is now.';
+$string['bankheading'] = 'Default question bank';
 $string['pluginname'] = 'Default question bank for new questions';
 $string['policy'] = 'Where new questions created inside a quiz are saved';
 $string['policy:coursedefault'] = 'The course\'s default question bank, where one is set';

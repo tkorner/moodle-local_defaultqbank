@@ -350,6 +350,29 @@ intent is unambiguous, they just need to know what happened.
 Capability: reuse `moodle/course:manageactivities` on the bank's context. The teacher is already
 editing the activity; a dedicated capability adds a role-configuration burden for no gain.
 
+**Implementation constraint, found in step 4:** the `coursemodule_standard_elements` callback
+**never fires for `mod_qbank`**. It is invoked from `moodleform_mod::standard_coursemodule_elements()`
+(`course/moodleform_mod.php:669`, in the method starting at `:504`), and
+`mod_qbank_mod_form::definition()` deliberately builds a minimal form that never calls it — it calls
+only `standard_hidden_coursemodule_elements()`. The same applies to
+`plugin_extend_coursemodule_validation()`, which `mod_qbank_mod_form::validation()` bypasses by
+calling `moodleform::validation()` directly.
+
+`mod_qbank` does *not* override `definition_after_data()`, so `moodleform_mod`'s implementation runs
+and reaches `plugin_extend_coursemodule_definition_after_data()` (`:326`). That is the plugin's route
+in. Two consequences for the code:
+
+- The element must be inserted with `insertElementBefore(…, 'buttonar')`. By the time this callback
+  runs the save buttons are already in the form, so appending would render the checkbox below them.
+- Set the current value with `setDefault()`, not `setValue()`: on a submitted form the value the
+  user just chose has to win.
+
+`coursemodule_edit_post_actions` is unaffected — it is dispatched from `course/modlib.php:434`,
+independently of what any form did.
+
+In core this constraint disappears with the callback: the checkbox becomes a native element in
+`mod_qbank_mod_form`.
+
 ### 7.2 Quiz settings — the override
 
 In the quiz settings form, under the *Question behaviour* section (or its own header — `[DECIDE]`

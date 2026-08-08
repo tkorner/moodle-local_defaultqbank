@@ -501,6 +501,19 @@ that defect is a cross-course exam leak, not a cosmetic bug.
 
 - Observe `\core\event\course_module_deleted` → delete rows referencing that cmid as bank or quiz.
 - Observe `\core\event\course_deleted` → delete rows for that course.
+
+  **The course observer cannot lean on the module one.** `\core\event\course_module_deleted` has
+  exactly one trigger in the whole tree, `core_courseformat\local\cmactions::delete()`
+  (`course/format/classes/local/cmactions.php:383`). Deleting a *course* does not go through it:
+  `remove_course_contents()` calls the module's `delete_instance` and then deletes the
+  `course_modules` row directly (`lib/moodlelib.php` ~4863–4891), firing nothing. The bank table has
+  a `courseid` to delete by; the quiz table does not, and its course modules are already gone by the
+  time the observer runs, so there is nothing left to join against. Hence an orphan sweep — delete
+  rows whose quiz, or whose non-null target bank, no longer exists in `course_modules`.
+
+  Verified in step 6 by disabling the sweep and watching
+  `test_deleting_a_course_removes_everything_it_owned` fail: without it a quiz override survives its
+  deleted course.
 - Observe question category deletion if a suitable event exists `[VERIFY-51]`; otherwise rely on the
   read-time validation in §4, which is the real guarantee.
 - A scheduled cleanup task is not needed if the observers are correct. Do not add one as insurance;

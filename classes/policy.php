@@ -29,7 +29,6 @@ namespace local_defaultqbank;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class policy {
-
     /**
      * Current core behaviour: a question created inside a quiz goes to that quiz's own private bank.
      *

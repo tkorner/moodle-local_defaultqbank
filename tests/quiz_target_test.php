@@ -42,7 +42,6 @@ require_once($CFG->dirroot . '/local/defaultqbank/lib.php');
 #[CoversFunction('local_defaultqbank_coursemodule_edit_post_actions')]
 #[Group('local_defaultqbank')]
 final class quiz_target_test extends \advanced_testcase {
-
     /** @var stdClass The course under test. */
     private stdClass $course;
 

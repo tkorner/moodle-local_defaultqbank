@@ -30,8 +30,6 @@
 use local_defaultqbank\bank_menu;
 use local_defaultqbank\store;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * The form field carrying the "this bank is the course default" checkbox.
  */
@@ -84,7 +82,7 @@ function local_defaultqbank_coursemodule_definition_after_data($formwrapper, $mf
  * @return void
  */
 function local_defaultqbank_add_bank_element($formwrapper, $mform): void {
-    // definition_after_data() can run more than once for one form.
+    // Moodle can call definition_after_data() more than once for a single form.
     if ($mform->elementExists(LOCAL_DEFAULTQBANK_FIELD_DEFAULT)) {
         return;
     }
@@ -130,7 +128,8 @@ function local_defaultqbank_add_bank_element($formwrapper, $mform): void {
         $isdefault = $existing !== null && (int) $existing->bankcmid === (int) $cm->id;
     }
 
-    // setDefault, not setValue: on a submitted form the value the user just chose has to win.
+    // Deliberately setDefault and not setValue: on a submitted form the value the user just
+    // chose has to win.
     $mform->setDefault(LOCAL_DEFAULTQBANK_FIELD_DEFAULT, $isdefault ? 1 : 0);
 }
 
@@ -146,7 +145,7 @@ function local_defaultqbank_add_quiz_element($formwrapper, $mform): void {
         return;
     }
 
-    // mod/quiz:manage is already required to reach this form, so reaching it is the permission.
+    // Reaching this form already requires mod/quiz:manage, so being here is the permission.
     $cm = $formwrapper->get_coursemodule();
     $course = $formwrapper->get_course();
 

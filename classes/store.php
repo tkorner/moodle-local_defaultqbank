@@ -35,7 +35,6 @@ use stdClass;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class store {
-
     /** @var string The table holding each course's default question bank. */
     public const TABLE_BANK = 'local_defaultqbank_bank';
 

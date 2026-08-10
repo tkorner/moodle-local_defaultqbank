@@ -20,8 +20,6 @@ use core\context;
 use core\context\module as module_context;
 use core_question\local\bank\question_bank_helper;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Builds the list of banks a quiz may be pointed at.
  *
@@ -33,7 +31,6 @@ defined('MOODLE_INTERNAL') || die();
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class bank_menu {
-
     /** @var string Menu value meaning "whatever the course says". */
     public const INHERIT = 'inherit';
 

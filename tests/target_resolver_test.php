@@ -43,7 +43,6 @@ require_once($CFG->dirroot . '/lib/questionlib.php');
 #[CoversClass(store::class)]
 #[Group('local_defaultqbank')]
 final class target_resolver_test extends \advanced_testcase {
-
     /** @var stdClass The course holding the quiz under test. */
     private stdClass $course;
 

@@ -48,7 +48,6 @@ require_once($CFG->dirroot . '/lib/questionlib.php');
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class target_resolver {
-
     /**
      * Resolve the bank and category a new question created inside this quiz should go to.
      *
@@ -156,9 +155,11 @@ class target_resolver {
             $candidate = $DB->get_record('question_categories', ['id' => $categoryid]);
             // It must still exist, still live in this bank, and not be a top category -- top
             // categories are containers and cannot hold questions.
-            if ($candidate !== false
+            if (
+                $candidate !== false
                     && (int) $candidate->contextid === (int) $context->id
-                    && (int) $candidate->parent !== 0) {
+                    && (int) $candidate->parent !== 0
+            ) {
                 $category = $candidate;
             }
         }

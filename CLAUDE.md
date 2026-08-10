@@ -110,7 +110,31 @@ Two things that will bite:
 - Adding a new test file needs `php public/admin/tool/phpunit/cli/util.php --buildconfig` once, so
   that `--testsuite local_defaultqbank_testsuite` picks it up.
 
-> Correct any of the above that has drifted, rather than working around it.
+**phpcs locally**, likewise one-time per container:
+
+```bash
+docker exec -e COMPOSER_HOME=/tmp/composer -e COMPOSER_ALLOW_SUPERUSER=1 <container> sh -c \
+    "mkdir -p /opt/cs && cd /opt/cs && \
+     composer config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true && \
+     composer require moodlehq/moodle-cs"
+```
+
+Without that `allow-plugins` line composer silently installs only PHP_CodeSniffer and *not* the
+Moodle standards, and `phpcs -i` will not list `moodle`. Then, for both standards:
+
+```bash
+docker exec <container> sh -c "cd /var/www/html/public && \
+    /opt/cs/vendor/bin/phpcs --standard=moodle --no-colors --report=csv local/defaultqbank"
+```
+
+`phpcbf` fixes most of it. Run this before pushing — CI gates on `phpcs --max-warnings 0`, so a
+single lowercase-initial inline comment fails all five matrix legs, and a CI round trip costs three
+minutes against phpcs's half-second.
+
+> Correct any of the above that has drifted, rather than working around it. **Recreating a container
+> destroys `vendor/` and the PHPUnit database but keeps `config.php`** — when `vendor/bin/phpunit` is
+> suddenly "not found", redo the composer install and `init.php` rather than concluding that local
+> testing was never possible.
 
 ---
 

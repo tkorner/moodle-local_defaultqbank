@@ -39,7 +39,6 @@ require_once($CFG->dirroot . '/lib/questionlib.php');
 #[CoversClass(observer::class)]
 #[Group('local_defaultqbank')]
 final class observer_test extends \advanced_testcase {
-
     /** @var stdClass The course under test. */
     private stdClass $course;
 
@@ -220,8 +219,9 @@ final class observer_test extends \advanced_testcase {
         store::set_course_default((int) $this->bankcm->id, (int) $this->course->id, (int) $category->id);
         store::set_quiz_override((int) $this->quizcm->id, (int) $this->bankcm->id, categoryid: (int) $category->id);
 
-        // question_category_delete_safe() removes the row but triggers no event; category_manager
-        // is what fires question_category_deleted, so it is the path worth testing against.
+        // Note that question_category_delete_safe() removes the row but triggers no event;
+        // category_manager is what fires question_category_deleted, so that is the path worth
+        // testing against.
         (new \core_question\category_manager())->delete_category((int) $category->id);
 
         $default = store::get_course_default((int) $this->course->id);

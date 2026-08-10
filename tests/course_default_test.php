@@ -46,7 +46,6 @@ require_once($CFG->dirroot . '/local/defaultqbank/lib.php');
 #[CoversFunction('local_defaultqbank_notify_default_replaced')]
 #[Group('local_defaultqbank')]
 final class course_default_test extends \advanced_testcase {
-
     /** @var stdClass The course under test. */
     private stdClass $course;
 
@@ -122,9 +121,9 @@ final class course_default_test extends \advanced_testcase {
         $cmrecord = get_coursemodule_from_id('qbank', $bankcm->id, 0, false, MUST_EXIST);
         [$cmrecord, , , $data, $cw] = get_moduleinfo_data($cmrecord, $course);
 
-        // moodleform_mod::definition_after_data() resolves the course module against the global
-        // $COURSE, which modedit.php has set via require_login() by the time it builds the form.
-        // Without this the form throws "Invalid course module ID" on a perfectly valid cmid.
+        // The moodleform_mod::definition_after_data() implementation resolves the course module
+        // against the global $COURSE, which modedit.php has set via require_login() by the time it
+        // builds the form. Without this the form throws "Invalid course module ID" on a valid cmid.
         // Building a form initialises the page theme, after which the course can no longer be
         // changed, so only set it when it is not already right.
         global $PAGE;
@@ -132,14 +131,15 @@ final class course_default_test extends \advanced_testcase {
             $PAGE->set_course($course);
         }
 
-        // modedit.php sets this alongside the data it gets from get_moduleinfo_data().
+        // This is what modedit.php sets alongside the data from get_moduleinfo_data().
         $data->update = $cmrecord->id;
 
         $form = new \mod_qbank_mod_form($data, $cw->section, $cmrecord, $course);
-        // formslib calls this from display() and is_validated(); neither is reachable here.
+        // Normally formslib calls this from display() and is_validated(); neither is reachable
+        // here.
         $form->definition_after_data();
 
-        // moodleform exposes no getter for its MoodleQuickForm. Reading the property is the only
+        // There is no getter for moodleform's MoodleQuickForm. Reading the property is the only
         // way to assert against the form core would actually render.
         $property = new ReflectionProperty(\moodleform::class, '_form');
         return $property->getValue($form);

@@ -34,7 +34,6 @@ use core\event\question_category_deleted;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class observer {
-
     /**
      * Drop every reference to a course module that has been deleted.
      *

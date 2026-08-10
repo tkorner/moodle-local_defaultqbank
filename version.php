@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_defaultqbank';
-$plugin->version = 2026080902;
+$plugin->version = 2026081000;
 // Moodle 5.1.5, read from public/version.php in the 5.1 test container. See STEP0-verification-findings.md section 8.
 $plugin->requires = 2025100605;
 $plugin->supported = [501, 502];

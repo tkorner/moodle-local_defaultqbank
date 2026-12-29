@@ -64,6 +64,14 @@ Section 13 of the spec. Steps 0–6 are done; step 7 is the security-relevant on
 Moodle 5.1 or 5.2. CI runs both branches on their lowest supported PHP (8.2 and 8.3 respectively)
 and on 8.4, against MariaDB, plus one PostgreSQL run.
 
+## Support
+
+Questions, bug reports and feature requests: please open an issue on [GitHub](https://github.com/tkorner/moodle-local_defaultqbank/issues).
+
+If this plugin saves you time, you can buy me a coffee:
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/tkorner)
+
 ## Licence
 
 GPL v3 or later.

@@ -44,7 +44,7 @@ require_once($CFG->dirroot . '/lib/questionlib.php');
  * behaviour always is.
  *
  * @package    local_defaultqbank
- * @copyright  2026 Thomas Korner <thomas.korner@edu.zh.ch>
+ * @copyright  2026 Thomas Korner
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class target_resolver {

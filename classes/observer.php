@@ -30,7 +30,7 @@ use core\event\question_category_deleted;
  * task: correct observers plus read-time validation leave nothing for one to do.
  *
  * @package    local_defaultqbank
- * @copyright  2026 Thomas Korner <thomas.korner@edu.zh.ch>
+ * @copyright  2026 Thomas Korner
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class observer {

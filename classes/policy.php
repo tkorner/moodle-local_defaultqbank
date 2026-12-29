@@ -25,7 +25,7 @@ namespace local_defaultqbank;
  * else. {@see self::get_configured()} is therefore for callers, not for the resolver.
  *
  * @package    local_defaultqbank
- * @copyright  2026 Thomas Korner <thomas.korner@edu.zh.ch>
+ * @copyright  2026 Thomas Korner
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class policy {

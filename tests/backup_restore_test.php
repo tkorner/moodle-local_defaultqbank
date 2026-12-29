@@ -40,7 +40,7 @@ require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
  * into a bank belonging to a different course, visible to whoever has access there.
  *
  * @package    local_defaultqbank
- * @copyright  2026 Thomas Korner <thomas.korner@edu.zh.ch>
+ * @copyright  2026 Thomas Korner
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 #[CoversClass(\backup_local_defaultqbank_plugin::class)]

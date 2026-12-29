@@ -23,7 +23,7 @@ namespace local_defaultqbank\privacy;
  * That is a property of a course module, not of a user, so no personal data is held.
  *
  * @package    local_defaultqbank
- * @copyright  2026 Thomas Korner <thomas.korner@edu.zh.ch>
+ * @copyright  2026 Thomas Korner
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class provider implements \core_privacy\local\metadata\null_provider {

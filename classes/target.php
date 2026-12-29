@@ -27,7 +27,7 @@ use core\context\module as module_context;
  * non-top category inside it. Callers do not need to re-check any of that.
  *
  * @package    local_defaultqbank
- * @copyright  2026 Thomas Korner <thomas.korner@edu.zh.ch>
+ * @copyright  2026 Thomas Korner
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class target {

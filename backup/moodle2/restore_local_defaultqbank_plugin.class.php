@@ -34,7 +34,7 @@ use local_defaultqbank\store;
  * included course module has its mapping.
  *
  * @package    local_defaultqbank
- * @copyright  2026 Thomas Korner <thomas.korner@edu.zh.ch>
+ * @copyright  2026 Thomas Korner
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class restore_local_defaultqbank_plugin extends restore_local_plugin {

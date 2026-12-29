@@ -27,7 +27,7 @@ use core_question\local\bank\question_bank_helper;
  * duplicate the helper's module-eligibility and capability logic and drift from it.
  *
  * @package    local_defaultqbank
- * @copyright  2026 Thomas Korner <thomas.korner@edu.zh.ch>
+ * @copyright  2026 Thomas Korner
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class bank_menu {

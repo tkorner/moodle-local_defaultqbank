@@ -35,7 +35,7 @@ require_once($CFG->dirroot . '/lib/questionlib.php');
  * Covers tests 1 to 12 of the specification's test plan.
  *
  * @package    local_defaultqbank
- * @copyright  2026 Thomas Korner <thomas.korner@edu.zh.ch>
+ * @copyright  2026 Thomas Korner
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 #[CoversClass(target_resolver::class)]

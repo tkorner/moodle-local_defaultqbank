@@ -37,7 +37,7 @@ require_once($CFG->dirroot . '/local/defaultqbank/lib.php');
  * put the designation in a teacher's hands.
  *
  * @package    local_defaultqbank
- * @copyright  2026 Thomas Korner <thomas.korner@edu.zh.ch>
+ * @copyright  2026 Thomas Korner
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 #[CoversClass(store::class)]

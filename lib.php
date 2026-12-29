@@ -23,7 +23,7 @@
  * entirely: the elements become native ones in mod_qbank_mod_form and mod_quiz_mod_form.
  *
  * @package    local_defaultqbank
- * @copyright  2026 Thomas Korner <thomas.korner@edu.zh.ch>
+ * @copyright  2026 Thomas Korner
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
